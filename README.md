@@ -113,3 +113,4 @@ the Metro bundler running inside the container:
   cleanly.
 - EAS Build for real native binaries — unrelated to this Expo *dev server*
   container; that's Expo's own cloud/CI build service.
+# fresheats-docker
