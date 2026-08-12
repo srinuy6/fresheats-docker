@@ -1,0 +1,45 @@
+# FreshEatsMobile — Expo dev server (Metro) container
+#
+# CONFIRMED from package.json (2026-08-10):
+#   - Expo Router project ("main": "expo-router/entry"), Expo SDK 54,
+#     React 19 / React Native 0.81 — recent enough that Node 20 is the safe
+#     floor (Expo SDK 54 targets Node 20 LTS).
+#   - "start": "expo start" already exists — CMD below matches it.
+#   - @expo/ngrok is already a devDependency, so if LAN mode (default CMD
+#     below) doesn't reach a physical device from a Mac/Windows Docker
+#     Desktop host, switching to `npx expo start --tunnel` needs no extra
+#     install — just change the CMD/command.
+#
+# This runs `expo start` inside Docker so every dev gets the same Node/Expo CLI
+# version. It does NOT build a native app — you still run the app itself via
+# Expo Go or a dev client on a physical device/simulator, which connects to
+# this container's Metro bundler over the network. See docker-compose notes
+# for LAN vs tunnel connectivity, which differs by host OS.
+#
+# bookworm-slim (Debian-based), not alpine — Metro's file watcher (Watchman/
+# fsevents fallback) is flaky on musl/alpine; Debian avoids that class of bug.
+
+ARG NODE_VERSION=20
+FROM node:${NODE_VERSION}-bookworm-slim
+
+WORKDIR /app
+
+# watchman is optional but avoids falling back to polling for file changes
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY package.json package-lock.json* ./
+RUN npm ci
+
+COPY . .
+
+# Polling fallback in case native fs events don't propagate through the
+# container's bind mount (common on Docker Desktop for Mac/Windows).
+ENV CHOKIDAR_USEPOLLING=true
+ENV WATCHPACK_POLLING=true
+
+# Metro bundler + legacy Expo dev ports
+EXPOSE 8081 19000 19001 19002
+
+CMD ["npx", "expo", "start", "--host", "lan"]

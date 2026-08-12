@@ -1,0 +1,21 @@
+# Production overrides.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+#
+# This intentionally has no `mobile` service — Expo's dev server has no place
+# in a production deployment; production mobile builds go through EAS Build,
+# which is a separate (cloud or CI) pipeline, not something you run via
+# docker-compose alongside the backend.
+
+services:
+  backend:
+    build:
+      target: prod
+    environment:
+      NODE_ENV: production
+    volumes: []          # no bind mount — run the image as built, no hot reload
+    restart: unless-stopped
+    command: node apptest.js
+
+  mysql:
+    restart: always
+    ports: []             # don't expose 3306 to the host in prod; backend reaches it over the compose network only
