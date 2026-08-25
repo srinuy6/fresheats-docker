@@ -28,4 +28,4 @@ sleep 6
 echo "Starting ngrok tunnel on fixed domain..."
 docker exec -it "$CONTAINER" npx ngrok http 8081 \
   --authtoken "$NGROK_AUTHTOKEN" \
-  --domain=clergyman-unhinge-slate.ngrok-free.dev
+  --url=clergyman-unhinge-slate.ngrok-free.dev
