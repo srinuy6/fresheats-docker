@@ -19,6 +19,9 @@ services:
       - /Users/saransh/fresheats/.env.docker
     environment:
       DB_HOST: mysql
+      # The backend runs in Docker; Ollama runs on the host. Point the
+      # flyer-setup local-model fallback at the host's IP.
+      OLLAMA_URL: http://192.168.0.222:11434
     ports:
       - "3000:3000"
     volumes:
